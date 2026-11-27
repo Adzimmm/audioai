@@ -4,7 +4,7 @@
 //! `class:`, #6697). Without one the app id is empty.
 
 /// Matches the `.desktop` file and hicolor icon name, so Wayland docks pick up the icon.
-pub const APP_ID: &str = "ai.storyteller.soundcraft";
+pub const APP_ID: &str = "my.adzim.suarakraf"; // SuaraKraf (AdzimKraf fork)
 
 /// Immutable startup identity. The desktop selects it before any UI/runtime service is created.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,7 +43,7 @@ pub fn app_id() -> &'static str {
 
 pub const fn name_for(identity: LaunchIdentity) -> &'static str {
     match identity {
-        LaunchIdentity::Stable => "SoundCraft",
+        LaunchIdentity::Stable => "SuaraKraf",
         LaunchIdentity::NightlyV1 => "SoundCraft Nightly",
     }
 }

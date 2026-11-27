@@ -31,7 +31,7 @@ impl NativeMenu {
         let menu = Menu::new();
         let (tx, events) = channel();
         let mut native = Self { menu, entries: Vec::new(), events, last_sync: None };
-        let app_menu = Submenu::new("SoundCraft", true);
+        let app_menu = Submenu::new("SuaraKraf", true);
         native.add_item(app, &app_menu, "About SoundCraft", "", Some("window.about".into()))?;
         native.add_item(app, &app_menu, "Preferences...", "", Some("setup.preferences".into()))?;
         native.add_item(app, &app_menu, "Session Info", "", Some("window.session_info".into()))?;

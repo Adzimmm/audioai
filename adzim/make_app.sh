@@ -1,0 +1,46 @@
+#!/bin/zsh
+# Build SuaraKraf.app (SoundCraft, the AdzimKraf fork) and install it, so it shows in Spotlight and Launchpad.
+#   adzim/make_app.sh [--skip-build] [--dest /Applications]
+# Signed ad hoc: for this Mac only. Low parallelism, for an 8 GB Mac.
+set -e
+ROOT=${0:A:h:h}
+SKIP=0; DEST=/Applications
+while (( $# )); do
+  case $1 in --skip-build) SKIP=1;; --dest) DEST=$2; shift;; *) echo "unknown argument: $1"; exit 2;; esac; shift
+done
+cd "$ROOT"
+(( SKIP )) || CARGO_BUILD_JOBS=2 cargo build --release -p soundcraft -p soundcraft-cli
+VERSION=$(sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
+SHA=$(git rev-parse HEAD)
+WORK=$ROOT/target/suarakraf-app; APP=$WORK/SuaraKraf.app
+rm -rf "$WORK"; mkdir -p $APP/Contents/{MacOS,Resources}
+
+cp target/release/soundcraft $APP/Contents/MacOS/SuaraKraf
+cp target/release/soundcraft-cli $APP/Contents/MacOS/soundcraft-cli
+cp assets/app-icon/soundcraft.icns $APP/Contents/Resources/SuaraKraf.icns
+cp NOTICE LICENSE-MIT LICENSE-APACHE $APP/Contents/Resources/
+cat > $APP/Contents/Resources/adzim-build.json <<JSON
+{"version": "$VERSION", "commit": "$SHA", "branch": "$(git rev-parse --abbrev-ref HEAD)", "repo": "$ROOT", "built": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"}
+JSON
+
+# SoundCraft's Info.plist, as SuaraKraf. Its document types are imported rather than exported, so SoundCraft.app
+# keeps owning them if it is installed too.
+sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/${VERSION%%-*}/g" -e "s/@BUILD_SHA@/$SHA/g" \
+    -e 's|<string>ai.storyteller.soundcraft</string>|<string>my.adzim.suarakraf</string>|' \
+    -e 's|<string>SoundCraft</string>|<string>SuaraKraf</string>|g' \
+    -e 's|SoundCraft records|SuaraKraf records|' \
+    -e 's|Copyright © the SoundCraft authors.|SuaraKraf (AdzimKraf), built on SoundCraft © the SoundCraft authors.|' \
+    -e 's|UTExportedTypeDeclarations|UTImportedTypeDeclarations|' \
+    packaging/macos/Info.plist.in > $APP/Contents/Info.plist
+plutil -lint $APP/Contents/Info.plist >/dev/null
+printf 'APPL????' > $APP/Contents/PkgInfo
+xattr -cr $APP
+codesign --force --sign - $APP/Contents/MacOS/soundcraft-cli
+codesign --force --sign - --entitlements packaging/macos/entitlements.plist $APP/Contents/MacOS/SuaraKraf
+codesign --force --sign - --entitlements packaging/macos/entitlements.plist $APP
+codesign --verify --strict $APP
+
+[[ -d "$DEST/SuaraKraf.app" ]] && rm -rf "$DEST/SuaraKraf.app"
+ditto $APP "$DEST/SuaraKraf.app"
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$DEST/SuaraKraf.app"
+echo "Installed $DEST/SuaraKraf.app ($VERSION, ${SHA:0:7})"

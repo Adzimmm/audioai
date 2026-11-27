@@ -37,7 +37,7 @@ impl Default for Runtime {
     fn default() -> Self {
         Self {
             // The launch identity is selected before any UI state exists (main.rs `prepare_launch`).
-            stable_services: crate::os_window::stable_services_allowed(),
+            stable_services: false, // SuaraKraf: never take SoundCraft releases (they would replace this fork)
             #[cfg(not(target_arch = "wasm32"))]
             updater: Updater::new(&crate::UPDATE_APP, env!("CARGO_PKG_VERSION")),
             #[cfg(not(target_arch = "wasm32"))]
