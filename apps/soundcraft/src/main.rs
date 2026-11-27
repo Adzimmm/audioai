@@ -11,6 +11,8 @@
 #![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
+/// Adzim, the AI panel (AdzimKraf fork-only).
+mod adzim_panel;
 #[cfg(test)]
 mod build_channel;
 mod build_flavor;
@@ -106,6 +108,8 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         soundcraft_ui_egui::framework::before_ui(ui.ctx(), &*frame);
         self.0.guarded(|app| app.ui(ui));
+        // SuaraKraf (AdzimKraf fork): the Adzim panel, over the interface
+        adzim_panel::show(ui.ctx(), "SuaraKraf");
     }
     fn on_exit(&mut self) {
         self.0.close_autosave();

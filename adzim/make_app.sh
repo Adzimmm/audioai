@@ -13,9 +13,13 @@ cd "$ROOT"
 VERSION=$(sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
 SHA=$(git rev-parse HEAD)
 WORK=$ROOT/target/suarakraf-app; APP=$WORK/SuaraKraf.app
-rm -rf "$WORK"; mkdir -p $APP/Contents/{MacOS,Resources}
+rm -rf "$WORK"; mkdir -p $APP/Contents/{MacOS,Resources/adzim}
 
-cp target/release/soundcraft $APP/Contents/MacOS/SuaraKraf
+# the launcher (opens the control channel for Adzim) is the bundle's executable; it execs the engine
+cp target/release/soundcraft $APP/Contents/MacOS/suarakraf-engine
+cp adzim/app-launcher.zsh $APP/Contents/MacOS/SuaraKraf
+chmod 755 $APP/Contents/MacOS/SuaraKraf
+cp adzim/{kraf_otak.py,SUARAKRAF.md} $APP/Contents/Resources/adzim/
 cp target/release/soundcraft-cli $APP/Contents/MacOS/soundcraft-cli
 cp assets/app-icon/soundcraft.icns $APP/Contents/Resources/SuaraKraf.icns
 cp NOTICE LICENSE-MIT LICENSE-APACHE $APP/Contents/Resources/
@@ -36,7 +40,7 @@ plutil -lint $APP/Contents/Info.plist >/dev/null
 printf 'APPL????' > $APP/Contents/PkgInfo
 xattr -cr $APP
 codesign --force --sign - $APP/Contents/MacOS/soundcraft-cli
-codesign --force --sign - --entitlements packaging/macos/entitlements.plist $APP/Contents/MacOS/SuaraKraf
+codesign --force --sign - --entitlements packaging/macos/entitlements.plist $APP/Contents/MacOS/suarakraf-engine
 codesign --force --sign - --entitlements packaging/macos/entitlements.plist $APP
 codesign --verify --strict $APP
 
