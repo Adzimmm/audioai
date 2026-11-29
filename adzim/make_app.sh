@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Build SuaraKraf.app (SoundCraft, the AdzimKraf fork) and install it, so it shows in Spotlight and Launchpad.
+# Build AudioAI.app (SoundCraft, the AdzimKraf fork) and install it, so it shows in Spotlight and Launchpad.
 #   adzim/make_app.sh [--skip-build] [--dest /Applications]
 # Signed ad hoc: for this Mac only. Low parallelism, for an 8 GB Mac.
 set -e
@@ -12,16 +12,16 @@ cd "$ROOT"
 (( SKIP )) || CARGO_BUILD_JOBS=2 cargo build --release -p soundcraft -p soundcraft-cli
 VERSION=$(sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
 SHA=$(git rev-parse HEAD)
-WORK=$ROOT/target/suarakraf-app; APP=$WORK/SuaraKraf.app
+WORK=$ROOT/target/suarakraf-app; APP=$WORK/AudioAI.app
 rm -rf "$WORK"; mkdir -p $APP/Contents/{MacOS,Resources/adzim}
 
 # the launcher (opens the control channel for Adzim) is the bundle's executable; it execs the engine
 cp target/release/soundcraft $APP/Contents/MacOS/suarakraf-engine
-cp adzim/app-launcher.zsh $APP/Contents/MacOS/SuaraKraf
-chmod 755 $APP/Contents/MacOS/SuaraKraf
+cp adzim/app-launcher.zsh $APP/Contents/MacOS/AudioAI
+chmod 755 $APP/Contents/MacOS/AudioAI
 cp adzim/{kraf_otak.py,SUARAKRAF.md} $APP/Contents/Resources/adzim/
 cp target/release/soundcraft-cli $APP/Contents/MacOS/soundcraft-cli
-cp assets/app-icon/soundcraft.icns $APP/Contents/Resources/SuaraKraf.icns
+cp adzim/brand/AudioAI.icns $APP/Contents/Resources/AudioAI.icns
 cp NOTICE LICENSE-MIT LICENSE-APACHE $APP/Contents/Resources/
 cat > $APP/Contents/Resources/adzim-build.json <<JSON
 {"version": "$VERSION", "commit": "$SHA", "branch": "$(git rev-parse --abbrev-ref HEAD)", "repo": "$ROOT", "built": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"}
@@ -31,9 +31,9 @@ JSON
 # keeps owning them if it is installed too.
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/${VERSION%%-*}/g" -e "s/@BUILD_SHA@/$SHA/g" \
     -e 's|<string>ai.storyteller.soundcraft</string>|<string>my.adzim.suarakraf</string>|' \
-    -e 's|<string>SoundCraft</string>|<string>SuaraKraf</string>|g' \
-    -e 's|SoundCraft records|SuaraKraf records|' \
-    -e 's|Copyright © the SoundCraft authors.|SuaraKraf (AdzimKraf), built on SoundCraft © the SoundCraft authors.|' \
+    -e 's|<string>SoundCraft</string>|<string>AudioAI</string>|g' \
+    -e 's|SoundCraft records|AudioAI records|' \
+    -e 's|Copyright © the SoundCraft authors.|AudioAI (AdzimKraf), built on SoundCraft © the SoundCraft authors.|' \
     -e 's|UTExportedTypeDeclarations|UTImportedTypeDeclarations|' \
     packaging/macos/Info.plist.in > $APP/Contents/Info.plist
 plutil -lint $APP/Contents/Info.plist >/dev/null
@@ -44,7 +44,14 @@ codesign --force --sign - --entitlements packaging/macos/entitlements.plist $APP
 codesign --force --sign - --entitlements packaging/macos/entitlements.plist $APP
 codesign --verify --strict $APP
 
-[[ -d "$DEST/SuaraKraf.app" ]] && rm -rf "$DEST/SuaraKraf.app"
-ditto $APP "$DEST/SuaraKraf.app"
-/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$DEST/SuaraKraf.app"
-echo "Installed $DEST/SuaraKraf.app ($VERSION, ${SHA:0:7})"
+[[ -d "$DEST/AudioAI.app" ]] && rm -rf "$DEST/AudioAI.app"
+ditto $APP "$DEST/AudioAI.app"
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$DEST/AudioAI.app"
+echo "Installed $DEST/AudioAI.app ($VERSION, ${SHA:0:7})"
+# the app was renamed from SuaraKraf: the old one goes to the Trash (its settings and chats stay, in the same data folder)
+if [[ -d "$DEST/SuaraKraf.app" ]] && pgrep -f "$DEST/SuaraKraf.app/" >/dev/null; then
+  echo "The old $DEST/SuaraKraf.app is still open: close it, then move it to the Trash"
+elif [[ -d "$DEST/SuaraKraf.app" ]]; then
+  osascript -e "tell application \"Finder\" to delete POSIX file \"$DEST/SuaraKraf.app\"" >/dev/null 2>&1 || mv "$DEST/SuaraKraf.app" ~/.Trash/
+  echo "Moved the old $DEST/SuaraKraf.app (old name) to the Trash"
+fi
