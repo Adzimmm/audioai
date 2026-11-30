@@ -14,5 +14,8 @@ mkdir -p "$DIR" "$HOME/Adzim/AudioAI"; chmod 700 "$DIR"
 if nc -z 127.0.0.1 $PORT 2>/dev/null; then
   exec "$CONTENTS/MacOS/suarakraf-engine" "$@"
 fi
+# A fresh start begins with an empty chat (the brain clears it when the app quits, too)
+print -r -- '{"lines": [], "busy": false, "status": ""}' > "$DIR/state.json"; print -r -- '{}' > "$DIR/sessions.json"
+rm -f "$DIR"/inbox/*.json(N) "$DIR/clear" "$DIR/stop"
 export ADZIM_CTL_PORT=$PORT SOUNDCRAFT_CONTROL_PORT=$PORT
 exec "$CONTENTS/MacOS/suarakraf-engine" "$@" 2>> "$DIR/app.log"
