@@ -55,8 +55,8 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly { "SoundCraft Nightly" } else { "SoundCraft" })
-        .set("FileDescription", if nightly { "SoundCraft Nightly digital audio workstation" } else { "SoundCraft digital audio workstation" })
+        .set("ProductName", if nightly { "SoundCraft Nightly" } else { "AudioAI" })
+        .set("FileDescription", if nightly { "SoundCraft Nightly digital audio workstation" } else { "AudioAI" })
         .set("CompanyName", "Learning Machines LLC")
         .set("LegalCopyright", "Copyright (c) the SoundCraft authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "soundcraft.exe")

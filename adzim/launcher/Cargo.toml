@@ -1,0 +1,28 @@
+# AudioAI's Windows launcher ("AudioAI.exe"): app-launcher.zsh's job on Windows. Std only, its own workspace. Copied
+# from vektorkraf-adzim/adzim/launcher and adapted.
+#   cargo build --release --manifest-path adzim/launcher/Cargo.toml --target x86_64-pc-windows-msvc
+# For adzim\build-windows.ps1 (filmcraft-adzim), what goes in <Suite>\AudioAI\:
+#   AudioAI.exe                  this crate's audioai-launcher.exe
+#   soundcraft.exe               the engine   (cargo build -p soundcraft -p soundcraft-cli)
+#   adzim\soundcraft-cli.exe     the cli (Agent's MCP server)
+#   adzim\kraf_otak.py, agent_jobs.py   the shared brain (adzim-agent\brain)
+#   adzim\SUARAKRAF.md           Agent's guide (the internal name, SuaraKraf: the brain looks for <APP>.md)
+#   adzim\icon.png, icon.ico     from adzim\brand\AudioAI.icns
+#   adzim\build.json             app_name AudioAI, port 7995, engine soundcraft.exe
+#   tools\ (or ..\tools\, shared by the suite's apps)   uv.exe, codex.exe and its helpers; no ffmpeg needed
+[package]
+name = "audioai-launcher"
+version = "1.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[[bin]]
+name = "audioai-launcher"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "s"
+strip = true
+
+[workspace]

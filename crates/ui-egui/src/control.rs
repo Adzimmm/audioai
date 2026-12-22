@@ -10,6 +10,7 @@
 //! - `ui.scroll {x,y,dx?,dy?,unit?,steps?,mods?}` (trackpad swipe or wheel), `ui.zoom {x,y,factor,steps?}` (pinch)
 //! - `ui.key {key, cmd?, shift?, alt?, ctrl?}`, `ui.text {text}`
 //! - `ui.screenshot {path?}` (PNG; base64 when no path), `ui.set {...UiState fields}`
+//! - `app.open {paths}`: open files as if dropped on the window, asking about unsaved changes, and bring it to the front
 //! - `app.quit`
 //!
 //! Scripted-input methods reply only after a UI pass applied their events, and later requests wait
@@ -599,6 +600,16 @@ fn handle(app: &mut SoundApp, ctx: &egui::Context, req: &ControlRequest) -> Opti
             Ok(()) => return None,
             Err(e) => err(e),
         },
+        "app.open" => {
+            // A second start hands its files here (AudioAI's launcher on Windows).
+            let paths = p.get("paths").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str);
+            for path in paths {
+                crate::dialogs::open_path(app, std::path::Path::new(path));
+            }
+            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+            ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+            ok(json!({}))
+        }
         "app.quit" => {
             app.quit_requested = true;
             ok(json!({}))

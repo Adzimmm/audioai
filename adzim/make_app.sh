@@ -19,7 +19,7 @@ rm -rf "$WORK"; mkdir -p $APP/Contents/{MacOS,Resources/adzim}
 cp target/release/soundcraft $APP/Contents/MacOS/suarakraf-engine
 cp adzim/app-launcher.zsh $APP/Contents/MacOS/AudioAI
 chmod 755 $APP/Contents/MacOS/AudioAI
-cp adzim/{kraf_otak.py,SUARAKRAF.md} $APP/Contents/Resources/adzim/
+cp ../adzim-agent/brain/{kraf_otak.py,agent_jobs.py} adzim/SUARAKRAF.md $APP/Contents/Resources/adzim/   # the brain is shared (adzim-agent, beside this repo)
 cp target/release/soundcraft-cli $APP/Contents/MacOS/soundcraft-cli
 cp adzim/brand/AudioAI.icns $APP/Contents/Resources/AudioAI.icns
 cp NOTICE LICENSE-MIT LICENSE-APACHE $APP/Contents/Resources/

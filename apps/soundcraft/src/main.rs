@@ -11,8 +11,6 @@
 #![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
-/// Adzim, the AI panel (AdzimKraf fork-only).
-mod adzim_panel;
 #[cfg(test)]
 mod build_channel;
 mod build_flavor;
@@ -31,6 +29,8 @@ mod process_identity;
 mod profile_root;
 mod switch;
 
+/// The Agent panel (AudioAI), shared with the other apps: `adzim-agent`, beside this repo.
+use adzim_agent as adzim_panel;
 use env::Env;
 use soundcraft_engine::Engine;
 use soundcraft_ui_egui::{Services, SoundApp, UiState, dialogs, os_window};
@@ -102,13 +102,15 @@ impl eframe::App for App {
     /// Forward raw input to the shared app hook so scripted gestures and host-key protection behave like the desktop
     /// shell.
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        // AudioAI: files dropped on the Agent panel are its references, not sessions or audio to open
+        adzim_panel::take_drop(raw);
         self.0.raw_input_hook(ctx, raw);
         self.0.before_input(ctx);
     }
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         soundcraft_ui_egui::framework::before_ui(ui.ctx(), &*frame);
         self.0.guarded(|app| app.ui(ui));
-        // SuaraKraf (AdzimKraf fork): the Adzim panel, over the interface
+        // AudioAI: the Agent panel, over the interface ("SuaraKraf" is its internal name)
         adzim_panel::show(ui.ctx(), "SuaraKraf");
     }
     fn on_exit(&mut self) {

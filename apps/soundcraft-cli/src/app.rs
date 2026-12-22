@@ -25,6 +25,7 @@ fn is_control_method(method: &str) -> bool {
             | "ui.key"
             | "ui.text"
             | "ui.screenshot"
+            | "app.open"
             | "app.quit"
     )
 }

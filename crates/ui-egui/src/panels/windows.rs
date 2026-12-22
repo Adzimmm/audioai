@@ -343,8 +343,9 @@ fn workspace(app: &mut SoundApp, ctx: &egui::Context) {
         .open(&mut open)
         .default_size(vec2(460.0, 420.0))
         .show(ctx, |ui| {
-            let dir =
-                if app.ui.workspace_dir.is_empty() { std::env::var("HOME").unwrap_or_else(|_| ".".into()) } else { app.ui.workspace_dir.clone() };
+            // Windows sets USERPROFILE, not HOME
+            let home = || std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).unwrap_or_else(|_| ".".into());
+            let dir = if app.ui.workspace_dir.is_empty() { home() } else { app.ui.workspace_dir.clone() };
             ui.horizontal(|ui| {
                 if ui.button(crate::localization::text("⬆")).on_hover_text(crate::localization::text("Parent folder")).clicked()
                     && let Some(p) = std::path::Path::new(&dir).parent()
