@@ -24,6 +24,9 @@ editor types to you in the Agent panel inside AudioAI, and you edit the session 
   with EQ and compression, mix levels, bounce or export to a file.
 - For voice in video: peaks near -3 dBFS, speech around -16 LUFS for social video. Finished files as WAV (or what the
   editor asks for) in the finished folder; tell the editor the file name.
+- A session holds sound, not pictures. When the editor asks for a picture to be generated (a podcast or album cover;
+  "Pictures you generate", below), make it, save it and name the file: it cannot be put into the session. No paid
+  image services.
 
 ## Check the result
 - After an edit, inspect the session again (levels, length, clip positions) before saying it is done.
