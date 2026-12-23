@@ -96,6 +96,8 @@ impl eframe::App for App {
             soundcraft_ui_egui::os_title(app_name, Some(document.0))
         };
         set_title(ctx, title);
+        // AudioAI: the Agent makes no sound while a take is recorded (armed tracks alone are not recording)
+        adzim_panel::set_recording(self.0.engine.transport.recording);
         // Last: the runtime's close path, which asks about unsaved changes before the window closes.
         self.0.close_path(ctx);
     }
